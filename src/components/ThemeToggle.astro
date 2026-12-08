@@ -1,0 +1,32 @@
+---
+// Fixed button that cycles the page theme: device -> light -> dark.
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="fixed top-3 right-3 z-50 rounded-full border border-zinc-300 bg-white/90 px-3 py-1 text-sm text-zinc-700 shadow-sm backdrop-blur hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-200 dark:hover:bg-zinc-700"
+  aria-label="Change color theme"
+>
+  <span data-label>Auto</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const order = ["device", "light", "dark"];
+    const labels = { device: "Auto", light: "Light", dark: "Dark" };
+    const root = document.documentElement;
+    const button = document.getElementById("theme-toggle");
+    const label = button.querySelector("[data-label]");
+    const show = () => (label.textContent = labels[root.dataset.theme] ?? "Auto");
+    show();
+    button.addEventListener("click", () => {
+      const next = order[(order.indexOf(root.dataset.theme) + 1) % order.length];
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("caplite-theme", next);
+      } catch {}
+      show();
+    });
+  })();
+</script>

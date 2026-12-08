@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -25 156 156">
+  <title>CapLite</title>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M51 14V10C51 4 57 1 64 1S77 4 77 10V17Z" fill="#f2b437" />
+    <path d="M9 84C5 58 14 31 36 18C50 9 65 7 79 11C99 17 111 39 116 70L75 94L10 88Z" fill="#2775d7" stroke="#104f9c" stroke-width="3" />
+    <path d="M59 12C39 24 32 48 37 78" fill="none" stroke="#104f9c" stroke-width="3" />
+    <path d="M94 23C105 36 110 50 111 67" fill="none" stroke="#104f9c" stroke-width="3" />
+    <path d="M10 84C37 78 59 60 83 59C108 58 134 68 145 81C153 90 146 97 136 93L109 83C92 83 75 107 57 104C42 102 24 93 10 84Z" fill="#2775d7" stroke="#104f9c" stroke-width="3" />
+    <path d="M76 99C89 91 99 80 111 80C124 79 139 83 146 90C147 94 141 96 136 93L109 86C98 86 87 96 76 99Z" fill="#093b7e" />
+    <rect x="91" y="46" width="22" height="9" rx="1.5" transform="rotate(-5 102 50.5)" fill="#f2b437" />
+  </g>
+</svg>

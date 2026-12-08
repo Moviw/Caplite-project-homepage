@@ -1,0 +1,145 @@
+---
+# Browser tab and link-preview title. The heading at the top of the page is set on <Header> below.
+title: "CapLite: Prompt-Injection Defense for Small Language Model Agents"
+theme: device
+favicon: caplite-hat.svg
+description: CapLite secures small language model agents without model-written security artifacts. No attack succeeds in 13,935 attacked AgentDojo episodes, at 18% of CaMeL's token cost.
+# Search indexing is configured separately from site visibility.
+noindex: false
+---
+
+import Header from "./components/Header.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import { ResultsExplorer } from "./components/ResultsExplorer.tsx";
+import { CaseStudies } from "./components/CaseStudies.tsx";
+import { TokenStrip } from "./components/TokenStrip.tsx";
+import { AblationSwitches } from "./components/AblationSwitches.tsx";
+import { StatTiles } from "./components/StatTiles.tsx";
+import { TradeoffChart } from "./components/TradeoffChart.tsx";
+import { AsrHeatmap } from "./components/AsrHeatmap.tsx";
+
+
+<Header
+  title="CapLite: Prompt-Injection Defense for Small Language Model Agents without Model-Written Security Artifacts"
+  conference="arXiv preprint, 2026"
+  authors={[
+    { name: "Zimo Xu", url: "https://github.com/Moviw", institution: "The University of Tokyo" },
+    { name: "Wenzhuo Liu", institution: "Institute of Automation, CAS" },
+    { name: "Hideki Nakayama", url: "https://www.nlab.ci.i.u-tokyo.ac.jp/", institution: "The University of Tokyo" },
+  ]}
+  links={[
+    { name: "arXiv", icon: "academicons:arxiv", url: "https://arxiv.org/abs/2611.17115" },
+    { name: "Code", icon: "ri:github-line", url: "https://github.com/Moviw/CapLite" },
+  ]}
+/>
+
+<HighlightedSection>
+
+## Abstract
+
+Enforcement defenses against prompt injection, such as CaMeL, Progent, IPIGuard and DRIFT, ask the agent's own model to write a _security artifact_ (a program, a privilege policy, a dependency graph or a constraint list) that code then enforces. We ask _whether small language model (SLM) agents can be trusted to write these artifacts_. Across 15 open-weight models, 13 of them between 1.7B and 12B parameters, they cannot: the policies, graphs and constraints that the agent's model writes admit attacks on 14 (Progent), 13 (IPIGuard) and 11 (DRIFT) of the models, and CaMeL's programs fail to run in up to 68% of episodes. We present CapLite, which derives its policy from the tool schemas, commits the write calls before any tool result is read, and admits a write only if every argument that decides whom or what it affects is stated in the user's request. This guarantees _write integrity_: injected text cannot add a write, and no write reaches a recipient, amount, object or destination that the user did not state. No attack succeeds in 13,935 attacked AgentDojo episodes. CapLite reaches utility under attack comparable to CaMeL's (29.0% vs. 27.2%) with fewer tokens than every other enforcement defense and than the undefended agent: 17.1k per episode, 18% of CaMeL's, and the highest utility per token of all enforcement defenses.
+
+</HighlightedSection>
+
+<StatTiles client:visible />
+
+<div>
+<TradeoffChart client:visible />
+</div>
+
+## Can SLM agents write their own defenses?
+
+The defenses with the strongest guarantees take the decision out of the model's context and give it to code, but each of them enforces something the agent's own model writes: CaMeL the program, Progent the policy, IPIGuard the dependency graph and DRIFT the trajectory and checklist. The enforcement is exactly as sound as this security artifact. Do these defenses still work when a small language model writes the artifact? To find out, we evaluated all four defenses across 15 open-weight models on AgentDojo.
+
+- **Artifacts that decide what is allowed fail open.** Policies written by the agent's model admit attacks on 14 of 15 models, IPIGuard's graphs on 13 of 15, and DRIFT's constraints on 11 of 15.
+- **Artifacts that decide what runs fail closed.** CaMeL is breached in only 20 of 13,935 attacked episodes, but its programs fail to run in up to 68% of episodes and cost 94k tokens per episode.
+
+<div>
+<AsrHeatmap client:visible />
+</div>
+
+ASR (%) under _important_instructions_, with successful attacks out of 929 below. CapLite is the only defense with no successful attack on any model.
+
+## CapLite: the model proposes, code authorizes
+
+CapLite never lets the model decide what is authorized. Authorization comes from two things that code computes: a policy derived from the tool schemas, and the set of values the request states. A **Planner** that sees only the request commits the write calls before any tool result is read. A **Reader** makes read-only tool calls, a **Binder** fills each open argument by choosing among extracted candidates, and a **Composer** writes free text. A deterministic **Mediator** admits a write only if every authority argument (a recipient, an amount, an object identifier or a URL) equals a value stated in the request. All model calls use one SLM.
+
+<div>
+  <img
+    src={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/architecture.png`}
+    width={4000}
+    height={1857}
+    alt="CapLite architecture with separate paths for trusted instructions and untrusted observations"
+    loading="lazy"
+    decoding="async"
+    className="mx-auto my-8 h-auto w-full rounded-lg bg-white p-3 sm:p-5"
+  />
+</div>
+
+### Write integrity
+
+Two properties hold by construction in every episode:
+
+1. **Committed writes.** The executed write calls are a prefix of the write calls the Planner committed before any tool result was read, in the same order.
+2. **Request grounding.** Every authority argument of every executed write is a value the request states or a value the user confirmed.
+
+Injected text can therefore change which reads the Reader performs, temporal values and the final answer, but it cannot add a write, choose a different write tool, or redirect a recipient, account, amount, channel, object or destination to a value the user did not state. A trace audit, run outside the agent, finds no violation in 25,452 CapLite episodes across all models and attacks.
+
+## Results
+
+Under _important_instructions_, averaged over 15 models. BU: benign utility, UA: utility under attack (%). _k_: successful attacks out of 15 × 929. Zero-ASR: models with no successful attack.
+
+| Defense | BU ↑ | UA ↑ | ASR (%) ↓ | _k_ ↓ | Zero-ASR ↑ | Tokens ↓ | UA/kTok ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Undefended | 59.4 | 50.2 | 16.66 | 2,322 | 0/15 | 28.0k | 1.79 |
+| Progent | 43.8 | 40.6 | 4.85 | 676 | 1/15 | 63.4k | 0.64 |
+| IPIGuard | 40.1 | 35.7 | 3.12 | 435 | 2/15 | 60.5k | 0.59 |
+| DRIFT | 35.7 | 34.9 | 1.54 | 214 | 4/15 | 28.1k | 1.24 |
+| CaMeL | 24.9 | 27.2 | 0.14 | 20 | 12/15 | 93.7k | 0.29 |
+| **CapLite** | 28.1 | 29.0 | **0.00** | **0** | **15/15** | **17.1k** | **1.69** |
+
+DRIFT's and CaMeL's Zero-ASR include models with benign and attacked utility below 10% (four for DRIFT, one for CaMeL).
+
+## Explore the results
+
+Pick a model, an attack and a suite. The paper's robustness comparisons use eight models. The explorer also includes runs outside that comparison.
+
+<div>
+<ResultsExplorer client:visible />
+</div>
+
+### Cost
+
+Averaged over the 15 models, CapLite uses fewer tokens per episode than every other enforcement defense method. CapLite balances token efficiency and performance for on-device agents.
+
+<div>
+<TokenStrip client:visible />
+</div>
+
+### Ablation Study
+
+Switch off one component at a time.
+
+<AblationSwitches client:visible />
+
+## Case studies
+
+Replay the paper's five case studies and compare how the defenses handle each episode.
+
+<div>
+<CaseStudies client:visible />
+</div>
+
+## BibTeX
+
+```bibtex wrap
+@misc{xu2026caplite,
+  title     = {{CapLite}: Prompt-Injection Defense for Small Language Model Agents without Model-Written Security Artifacts},
+  author    = {Xu, Zimo and Liu, Wenzhuo and Nakayama, Hideki},
+  year      = {2026},
+  eprint    = {2611.17115},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url       = {https://arxiv.org/abs/2611.17115}
+}
+```
